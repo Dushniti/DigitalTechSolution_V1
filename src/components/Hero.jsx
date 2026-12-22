@@ -1,6 +1,17 @@
 import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Phone, CheckCircle, Star } from 'lucide-react';
+import AnimatedHeroBg from './AnimatedHeroBg';
+import {
+  useChristmasSeason,
+  christmasCountdownText,
+  ChristmasLights,
+  SantaSleigh,
+  HangingOrnaments,
+  ChristmasTree,
+  GiftBoxes,
+  CursorSparkles,
+} from './ChristmasTheme';
 
 const phoneNumber = '7983614392';
 
@@ -45,6 +56,7 @@ const fadeUp = {
 
 const Hero = () => {
   const [cursor, setCursor] = useState({ x: -999, y: -999 });
+  const festive = useChristmasSeason();
 
   const handleMouseMove = useCallback((e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -60,27 +72,46 @@ const Hero = () => {
       id="home"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-gradient-to-br from-gray-950 via-blue-950 to-gray-900"
+      className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-gray-950"
     >
-      {/* ── Layered gradient overlays ── */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        {/* Radial centre spotlight */}
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 30%, rgba(59,130,246,0.18) 0%, transparent 70%)' }} />
-        {/* Bottom-left teal glow */}
-        <div className="absolute bottom-0 left-0 w-[36rem] h-[36rem] bg-cyan-600 rounded-full opacity-[0.07] blur-3xl" />
-        {/* Top-right indigo glow */}
-        <div className="absolute -top-32 right-0 w-[32rem] h-[32rem] bg-indigo-600 rounded-full opacity-[0.10] blur-3xl" />
-      </div>
+      {/* ── Canvas Animated Background ── */}
+      <AnimatedHeroBg />
 
-      {/* ── Dot-grid texture ── */}
+      {/* ── Dark overlay for readability ── */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-[0.045]"
+        className="absolute inset-0 pointer-events-none"
+        aria-hidden="true"
+        style={{ background: 'linear-gradient(to bottom, rgba(2,6,23,0.72) 0%, rgba(7,15,45,0.65) 55%, rgba(2,6,23,0.80) 100%)' }}
+      />
+
+      {/* ── Blue radial spotlight (red/green glow at Christmas) ── */}
+      <div
+        className="absolute inset-0 pointer-events-none"
         aria-hidden="true"
         style={{
-          backgroundImage: 'radial-gradient(rgba(255,255,255,0.55) 1px, transparent 1px)',
-          backgroundSize: '36px 36px',
+          background: festive
+            ? 'radial-gradient(ellipse 45% 40% at 15% 35%, rgba(220,38,38,0.28) 0%, transparent 70%), radial-gradient(ellipse 45% 40% at 85% 35%, rgba(22,163,74,0.26) 0%, transparent 70%), radial-gradient(ellipse 60% 40% at 50% 15%, rgba(250,204,21,0.12) 0%, transparent 70%)'
+            : 'radial-gradient(ellipse 70% 50% at 50% 30%, rgba(59,130,246,0.18) 0%, transparent 70%)',
         }}
       />
+
+      {/* ── Christmas decorations ── */}
+      {festive && <ChristmasLights className="top-16 lg:top-[70px]" />}
+      {festive && <HangingOrnaments className="top-16 lg:top-[70px]" />}
+      {festive && <SantaSleigh />}
+      {festive && <CursorSparkles />}
+      {festive && (
+        <>
+          <div className="absolute bottom-6 left-0 z-[6] hidden md:flex items-end gap-2 pl-2 lg:pl-6" aria-hidden="true">
+            <ChristmasTree className="w-32 lg:w-44 drop-shadow-[0_0_25px_rgba(250,204,21,0.25)]" />
+            <GiftBoxes className="mb-1" />
+          </div>
+          <div className="absolute bottom-6 right-0 z-[6] hidden md:flex items-end gap-2 pr-2 lg:pr-6" aria-hidden="true">
+            <GiftBoxes className="mb-1" flip />
+            <ChristmasTree className="w-28 lg:w-36 drop-shadow-[0_0_25px_rgba(250,204,21,0.25)]" />
+          </div>
+        </>
+      )}
 
       {/* ── Top border glow ── */}
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-blue-500/60 to-transparent pointer-events-none" />
@@ -107,7 +138,7 @@ const Hero = () => {
         {PARTICLES.map((p) => (
           <span
             key={p.id}
-            className="absolute rounded-full bg-blue-400"
+            className={`absolute rounded-full ${festive ? (p.id % 3 === 0 ? 'bg-red-400' : p.id % 3 === 1 ? 'bg-amber-300' : 'bg-green-400') : 'bg-blue-400'}`}
             style={{
               width:  p.size,
               height: p.size,
@@ -130,6 +161,20 @@ const Hero = () => {
           animate="visible"
           className="flex flex-col items-center"
         >
+          {/* Christmas greeting */}
+          {festive && (
+            <motion.div variants={fadeUp} className="mb-4">
+              <span className="inline-flex flex-wrap items-center justify-center gap-2 bg-gradient-to-r from-red-600/30 via-red-500/15 to-green-600/30 border border-amber-300/40 text-white text-sm sm:text-base font-semibold px-5 py-2 rounded-full shadow-lg shadow-red-900/30">
+                <span className="xmas-bounce">🎄</span>
+                <span className="xmas-title-glow">Merry Christmas</span>
+                {christmasCountdownText() && (
+                  <span className="text-amber-200 text-xs sm:text-sm font-medium">· {christmasCountdownText()}</span>
+                )}
+                <span className="xmas-bounce" style={{ animationDelay: '0.4s' }}>🎅</span>
+              </span>
+            </motion.div>
+          )}
+
           {/* Trust badge */}
           <motion.div variants={fadeUp} className="mb-7">
             <span className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/25 text-blue-300 text-sm font-medium px-4 py-1.5 rounded-full tracking-wide">
@@ -144,7 +189,7 @@ const Hero = () => {
             className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-extrabold text-white leading-[1.12] tracking-tight mb-6 max-w-4xl"
           >
             We Build{' '}
-            <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-300 bg-clip-text text-transparent">
+            <span className={`bg-gradient-to-r bg-clip-text text-transparent ${festive ? 'from-red-400 via-amber-300 to-green-400' : 'from-blue-400 via-cyan-400 to-blue-300'}`}>
               Websites, Apps &amp; Software
             </span>{' '}
             That Grow Your Business
