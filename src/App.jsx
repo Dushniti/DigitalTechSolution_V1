@@ -17,7 +17,6 @@ import OurTeam from './components/OurTeam';
 import Pricing from './components/Pricing';
 import Dashboard from './components/Dashboard';
 import IndependenceDayPopup from './components/IndependenceDayPopup';
-import { Snowfall, ChristmasPopup, useChristmasSeason } from './components/ChristmasTheme';
 
 import PublicRegistration from './pages/PublicRegistration';
 import ClientPortalLogin from './pages/ClientPortalLogin';
@@ -29,7 +28,6 @@ const getCurrentRoute = () => {
 
 function App() {
   const [currentRoute, setCurrentRoute] = useState(getCurrentRoute());
-  const christmasActive = useChristmasSeason();
 
 
 
@@ -131,9 +129,6 @@ function App() {
   useSEO(currentSEO);
 
   const isHomePage = currentRoute === 'home';
-  // Main landing page = '' or 'home' (any route not matched by other pages)
-  const isMainLanding = !isStandalonePage && !isPricingPage;
-  const showChristmas = isMainLanding && christmasActive;
 
   const renderPageContent = () => {
     if (isPrivacyPage) {
@@ -194,8 +189,6 @@ function App() {
     <div className="App">
       {!isDashboard && !isRegisterPage && !isClientPortalLogin && !isClientPortalDashboard && <IndependenceDayPopup />}
       {!isDashboard && !isRegisterPage && !isClientPortalLogin && !isClientPortalDashboard && <Navbar theme={theme} toggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))} />}
-      {showChristmas && <Snowfall />}
-      {showChristmas && <ChristmasPopup />}
       <main>{renderPageContent()}</main>
       {!isDashboard && !isRegisterPage && !isClientPortalLogin && !isClientPortalDashboard && <Footer />}
       {!isStandalonePage && <WhatsAppFloat />}
