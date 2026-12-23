@@ -41,6 +41,7 @@ const INITIAL_FORM = {
   customTerms: '',
   hrSignatoryName: 'HR Department',
   hrSignatoryTitle: 'Human Resources Manager',
+  ccEmail: '',
   status: 'Draft',
 };
 
@@ -69,6 +70,7 @@ const OfferLetterTab = () => {
 
   const [mailModalOffer, setMailModalOffer] = useState(null);
   const [recipientEmail, setRecipientEmail] = useState('');
+  const [ccEmail, setCcEmail] = useState('');
 
   const showBanner = (type, text) => {
     setBanner({ type, text });
@@ -130,6 +132,7 @@ const OfferLetterTab = () => {
         customTerms: offer.customTerms || '',
         hrSignatoryName: offer.hrSignatoryName || 'HR Department',
         hrSignatoryTitle: offer.hrSignatoryTitle || 'Human Resources Manager',
+        ccEmail: '',
         status: offer.status || 'Draft',
       });
     } else {
@@ -218,6 +221,7 @@ const OfferLetterTab = () => {
   const openMailModal = (offer) => {
     setMailModalOffer(offer);
     setRecipientEmail(offer.candidateEmail || '');
+    setCcEmail('');
   };
 
   const handleSendMail = async (e) => {
@@ -228,7 +232,10 @@ const OfferLetterTab = () => {
       const res = await fetch(`${config.apiUrl}/offer-letters/${mailModalOffer._id}/send`, {
         method: 'POST',
         headers: authHeaders(),
-        body: JSON.stringify({ recipientEmail: recipientEmail.trim() }),
+        body: JSON.stringify({
+          recipientEmail: recipientEmail.trim(),
+          ccEmail: ccEmail.trim(),
+        }),
       });
       const data = await res.json();
       if (data.success) {
@@ -748,6 +755,21 @@ const OfferLetterTab = () => {
                     className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
                   />
                 </div>
+
+                {!editingOffer && (
+                  <div className="mt-4">
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                      CC Email(s) — Optional (used when clicking &ldquo;Save &amp; Send via Mail&rdquo;)
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.ccEmail}
+                      onChange={(e) => updateField('ccEmail', e.target.value)}
+                      placeholder="e.g. hr@digitaltechsolution.in, manager@company.com"
+                      className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Footer Actions */}
@@ -832,6 +854,20 @@ const OfferLetterTab = () => {
                   placeholder="candidate@example.com"
                   className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                  CC Email(s) (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={ccEmail}
+                  onChange={(e) => setCcEmail(e.target.value)}
+                  placeholder="e.g. hr@digitaltechsolution.in, manager@company.com"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
+                />
+                <p className="text-[11px] text-gray-400 mt-1">Separate multiple emails with commas.</p>
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
