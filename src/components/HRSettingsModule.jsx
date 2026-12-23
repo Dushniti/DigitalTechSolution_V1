@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { CalendarDays, Clock, Settings, FileText } from 'lucide-react';
+import { CalendarDays, Clock, Settings, FileText, Mail } from 'lucide-react';
 import LeaveTypesTab from './hr-settings/LeaveTypesTab';
 import ShiftsTab from './hr-settings/ShiftsTab';
 import HolidaysTab from './hr-settings/HolidaysTab';
 
 import RosterTab from './hr-settings/RosterTab';
+import OfferLetterTab from './hr-settings/OfferLetterTab';
 
 const HRSettingsModule = () => {
   const [activeTab, setActiveTab] = useState('leave-types');
@@ -14,6 +15,7 @@ const HRSettingsModule = () => {
     { id: 'shifts', label: 'Shifts', icon: Clock },
     { id: 'holidays', label: 'Holidays', icon: CalendarDays },
     { id: 'roster', label: 'Roster', icon: CalendarDays },
+    { id: 'offer-letter', label: 'Offer Letter', icon: Mail },
   ];
 
   return (
@@ -49,6 +51,7 @@ const HRSettingsModule = () => {
         {activeTab === 'shifts' && <ShiftsTab />}
         {activeTab === 'holidays' && <HolidaysTab />}
         {activeTab === 'roster' && <RosterTab />}
+        {activeTab === 'offer-letter' && <OfferLetterTab />}
       </div>
     </div>
   );
